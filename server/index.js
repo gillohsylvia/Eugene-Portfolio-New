@@ -4,7 +4,7 @@ const cors = require('cors');
 const router = require('./route/request_route');
 
 const app = express();
-const port = 5000;
+const port = 3000;
 
 app.use(bodyParser.json());
 app.use(cors());

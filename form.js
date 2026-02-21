@@ -1,51 +1,42 @@
-// document.getElementById('contact_form').addEventListener('submit', function(event) {
-//     event.preventDefault(); // Prevent the default form submission
-    
-//     // Collect form data
-//     const name = document.getElementById('name').value;
-//     const email = document.getElementById('email').value;
-//     const number = document.getElementById('number').value;
-//     const subject = document.getElementById('subject').value;
-//     const message = document.getElementById('message').value;
-    
-//     // Create an object to hold the form data
-//     const formData = {
-//         name: name,
-//         email: email,
-//         phone: number,
-//         subject: subject,
-//         message: message
-//     };
+function showToast(message, type) {
+  const existing = document.querySelector('.toast-alert');
+  if (existing) existing.remove();
 
-//     // Send form data to the server using Fetch API
-//     fetch('https://eugene-nyasudi-portfolio-website.onrender.com/request', {
-//         method: 'POST',
-//         headers: {
-//             'Content-Type': 'application/json'
-//         },
-//         body: JSON.stringify(formData) // Convert form data to JSON
-//     })
-//     .then(response => response.json()) // Parse the JSON response from the server
-//     .then(data => {
-//         // Handle the response data if needed
-//         if (data.message === 'Request sent') {
-//             alert('Message sent successfully!'); // Show an alert for successful message sending
-            
-//             // Clear input fields after successful submission
-//             document.getElementById('name').value = '';
-//             document.getElementById('email').value = '';
-//             document.getElementById('number').value = '';
-//             document.getElementById('subject').value = '';
-//             document.getElementById('message').value = '';
-//         } else {
-//             alert('Failed to send message.'); // Show an alert if message sending fails
-//         }
-//     })
-//     .catch(error => {
-//         // Handle errors if any
-//         console.error('Error:', error);
-//     });
-// });
+  const toast = document.createElement('div');
+  toast.className = 'toast-alert';
+  toast.textContent = message;
+
+  toast.style.cssText = `
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    padding: 1.4rem 2.4rem;
+    border-radius: 0.8rem;
+    font-size: 1.6rem;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    color: #fff;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(-1rem);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    background: ${type === 'success' ? '#00d48a' : '#ff4d4d'};
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.3);
+  `;
+
+  document.body.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateY(0)';
+  });
+
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-1rem)';
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
 
 document.getElementById('contact_form').addEventListener('submit', function(event) {
   event.preventDefault();
@@ -58,7 +49,7 @@ document.getElementById('contact_form').addEventListener('submit', function(even
     message: document.getElementById('message').value
   };
 
-  fetch('/api/contact', {   // ✅ serverless endpoint
+  fetch('http://localhost:3000/request', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -66,18 +57,24 @@ document.getElementById('contact_form').addEventListener('submit', function(even
     body: JSON.stringify(formData)
   })
   .then(async response => {
-    const data = await response.json();
+    const text = await response.text();
+
+    if (!text) {
+      throw new Error('Empty response from server');
+    }
+
+    const data = JSON.parse(text);
 
     if (response.ok) {
-      alert('Message sent successfully!');
+      showToast('Message sent successfully!', 'success');
       document.getElementById('contact_form').reset();
     } else {
       console.error(data);
-      alert('Failed to send message.');
+      showToast('Failed to send message: ' + (data.message || 'Unknown error'), 'error');
     }
   })
   .catch(error => {
     console.error('Network error:', error);
-    alert('Server error.');
+    showToast('Server error: ' + error.message, 'error');
   });
 });
