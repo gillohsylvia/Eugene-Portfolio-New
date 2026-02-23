@@ -17,7 +17,8 @@
     "express-validator": "^7.0.1",
     "mongoose": "^7.5.4",
     "nodemailer": "^8.0.1",
-    "postmark": "^3.0.19"
+    "postmark": "^3.0.19",
+    "resend": "^6.9.2"
   },
   "devDependencies": {
     "nodemon": "^3.0.1"

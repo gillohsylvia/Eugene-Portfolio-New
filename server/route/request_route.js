@@ -4,27 +4,9 @@ const express = require('express');
 const router = express.Router();
 const { check, validationResult } = require('express-validator');
 const cors = require('cors');
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 
-// Create transporter
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 587,
-  secure: false,
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD
-  }
-});
-
-// Verify transporter configuration
-transporter.verify((error, success) => {
-  if (error) {
-    console.log('❌ Email configuration error:', error);
-  } else {
-    console.log('✅ Server is ready to send emails');
-  }
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 router.use(cors());
 
@@ -46,10 +28,9 @@ router.post(
     try {
       const { name, email, phone, subject, message } = req.body;
 
-      // Send email
-      await transporter.sendMail({
-        from: `"Eugene Portfolio" <${process.env.GMAIL_USER}>`,
-        to: 'machakos612@gmail.com',
+      await resend.emails.send({
+        from: 'Eugene Portfolio <onboarding@resend.dev>',
+        to: 'nyasudieugene@gmail.com',
         replyTo: email,
         subject: `Portfolio Contact: ${subject}`,
         html: `<!DOCTYPE html>
