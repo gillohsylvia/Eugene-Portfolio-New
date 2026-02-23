@@ -49,7 +49,7 @@ document.getElementById('contact_form').addEventListener('submit', function(even
     message: document.getElementById('message').value
   };
 
-  fetch('http://localhost:3000/request', {
+  fetch('https://eugene-portfolio-2.onrender.com/request', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
